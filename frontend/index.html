@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#e0ebfa">
+  <title>Road Safety Severity Assessment | Student Project</title>
+  <link rel="stylesheet" href="/static/vendor/leaflet/leaflet.css">
+  <script defer src="/static/vendor/leaflet/leaflet.js"></script>
+  <link rel="stylesheet" href="/static/styles.css?v=result-links-2">
+  <script src="/static/card-scenes.js" defer></script>
+  <script src="/static/street-picker.js?v=dashboard-3" defer></script>
+  <script src="/static/app.js?v=impact-4" defer></script>
+  <script src="/static/reviews.js?v=saved-page-1" defer></script>
+</head>
+<body>
+  <div class="app-frame">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <header class="masthead">
+    <div class="identity">
+      <span class="road-mark" aria-hidden="true"><i></i></span>
+      <div class="identity-text">
+        <strong>Road Safety Assessment</strong>
+        <small>Team G1780</small>
+      </div>
+    </div>
+    <a class="docs-button" href="/docs"><span aria-hidden="true">&lt;/&gt;</span> API documentation</a>
+  </header>
+  <main class="shell" id="main-content">
+    <section class="intro">
+      <h1>Severity assessment</h1>
+    </section>
+    <nav class="shortcuts" aria-label="Edit accident conditions">
+      <a href="#location" class="place-card"><strong>Time &amp; location</strong><span id="location-summary"></span></a>
+      <a href="#weather" class="sky-card"><canvas aria-hidden="true"></canvas><strong>Weather &amp; light</strong><span id="weather-summary"></span></a>
+    </nav>
+    <section class="workspace" aria-label="Severity prediction tool">
+      <form id="prediction-form" class="form-card">
+        <div class="card-heading"><h2>Accident record</h2><button type="button" id="reset-button" class="text-button">Restore</button></div>
+
+        <div class="input-modules">
+        <fieldset id="location"><legend>Time and location</legend>
+          <div class="grid two">
+            <label>Local date and time<input id="start_time" name="start_time" type="datetime-local" value="2023-03-15T08:30" required></label>
+            <label>State<select id="state" name="state" required>
+              <option value="AL">Alabama (AL)</option><option value="AR">Arkansas (AR)</option><option value="AZ">Arizona (AZ)</option>
+              <option value="CA" selected>California (CA)</option><option value="CO">Colorado (CO)</option><option value="CT">Connecticut (CT)</option>
+              <option value="DC">District of Columbia (DC)</option><option value="DE">Delaware (DE)</option><option value="FL">Florida (FL)</option>
+              <option value="GA">Georgia (GA)</option><option value="IA">Iowa (IA)</option><option value="ID">Idaho (ID)</option>
+              <option value="IL">Illinois (IL)</option><option value="IN">Indiana (IN)</option><option value="KS">Kansas (KS)</option>
+              <option value="KY">Kentucky (KY)</option><option value="LA">Louisiana (LA)</option><option value="MA">Massachusetts (MA)</option>
+              <option value="MD">Maryland (MD)</option><option value="ME">Maine (ME)</option><option value="MI">Michigan (MI)</option>
+              <option value="MN">Minnesota (MN)</option><option value="MO">Missouri (MO)</option><option value="MS">Mississippi (MS)</option>
+              <option value="MT">Montana (MT)</option><option value="NC">North Carolina (NC)</option><option value="ND">North Dakota (ND)</option>
+              <option value="NE">Nebraska (NE)</option><option value="NH">New Hampshire (NH)</option><option value="NJ">New Jersey (NJ)</option>
+              <option value="NM">New Mexico (NM)</option><option value="NV">Nevada (NV)</option><option value="NY">New York (NY)</option>
+              <option value="OH">Ohio (OH)</option><option value="OK">Oklahoma (OK)</option><option value="OR">Oregon (OR)</option>
+              <option value="PA">Pennsylvania (PA)</option><option value="RI">Rhode Island (RI)</option><option value="SC">South Carolina (SC)</option>
+              <option value="SD">South Dakota (SD)</option><option value="TN">Tennessee (TN)</option><option value="TX">Texas (TX)</option>
+              <option value="UT">Utah (UT)</option><option value="VA">Virginia (VA)</option><option value="VT">Vermont (VT)</option>
+              <option value="WA">Washington (WA)</option><option value="WI">Wisconsin (WI)</option><option value="WV">West Virginia (WV)</option>
+              <option value="WY">Wyoming (WY)</option>
+            </select></label>
+            <div class="street-picker">
+              <label>Street (optional)<select id="street-choice" aria-describedby="street-count"><option value="">Choose a street</option></select></label>
+              <details class="street-search"><summary>Search more streets</summary><label><span class="sr-only">Filter streets by name</span><input id="street-query" type="search" autocomplete="off" placeholder="Type a street name"></label></details>
+              <small id="street-count" role="status"></small>
+              <p class="hint">Choosing a street sets the map location.</p>
+            </div>
+            <label>Latitude<input name="start_lat" type="number" step="any" min="-90" max="90" value="37.7749" required></label>
+            <label>Longitude<input name="start_lng" type="number" step="any" min="-180" max="180" value="-122.4194" required></label>
+          </div>
+        </fieldset>
+
+        <fieldset id="weather"><legend>Weather and light</legend>
+          <div class="grid two">
+            <label>Weather<select name="weather_condition">
+              <option>Blowing Dust</option>
+              <option>Blowing Dust / Windy</option>
+              <option>Blowing Sand</option>
+              <option>Blowing Snow</option>
+              <option>Blowing Snow / Windy</option>
+              <option>Blowing Snow Nearby</option>
+              <option selected>Clear</option>
+              <option>Cloudy</option>
+              <option>Cloudy / Windy</option>
+              <option>Drifting Snow</option>
+              <option>Drifting Snow / Windy</option>
+              <option>Drizzle</option>
+              <option>Drizzle / Windy</option>
+              <option>Drizzle and Fog</option>
+              <option>Dust Whirls</option>
+              <option>Duststorm</option>
+              <option>Fair</option>
+              <option>Fair / Windy</option>
+              <option>Fog</option>
+              <option>Fog / Windy</option>
+              <option>Freezing Drizzle</option>
+              <option>Freezing Rain</option>
+              <option>Freezing Rain / Windy</option>
+              <option>Funnel Cloud</option>
+              <option>Hail</option>
+              <option>Haze</option>
+              <option>Haze / Windy</option>
+              <option>Heavy Blowing Snow</option>
+              <option>Heavy Drizzle</option>
+              <option>Heavy Freezing Drizzle</option>
+              <option>Heavy Freezing Rain</option>
+              <option>Heavy Freezing Rain / Windy</option>
+              <option>Heavy Ice Pellets</option>
+              <option>Heavy Rain</option>
+              <option>Heavy Rain / Windy</option>
+              <option>Heavy Rain Shower</option>
+              <option>Heavy Rain Shower / Windy</option>
+              <option>Heavy Rain Showers</option>
+              <option>Heavy Sleet</option>
+              <option>Heavy Sleet / Windy</option>
+              <option>Heavy Sleet and Thunder</option>
+              <option>Heavy Smoke</option>
+              <option>Heavy Snow</option>
+              <option>Heavy Snow / Windy</option>
+              <option>Heavy Snow with Thunder</option>
+              <option>Heavy T-Storm</option>
+              <option>Heavy T-Storm / Windy</option>
+              <option>Heavy Thunderstorms and Rain</option>
+              <option>Heavy Thunderstorms and Snow</option>
+              <option>Heavy Thunderstorms with Small Hail</option>
+              <option>Ice Pellets</option>
+              <option>Light Blowing Snow</option>
+              <option>Light Drizzle</option>
+              <option>Light Drizzle / Windy</option>
+              <option>Light Fog</option>
+              <option>Light Freezing Drizzle</option>
+              <option>Light Freezing Fog</option>
+              <option>Light Freezing Rain</option>
+              <option>Light Freezing Rain / Windy</option>
+              <option>Light Hail</option>
+              <option>Light Haze</option>
+              <option>Light Ice Pellets</option>
+              <option>Light Rain</option>
+              <option>Light Rain / Windy</option>
+              <option>Light Rain Shower</option>
+              <option>Light Rain Shower / Windy</option>
+              <option>Light Rain Showers</option>
+              <option>Light Rain with Thunder</option>
+              <option>Light Sleet</option>
+              <option>Light Sleet / Windy</option>
+              <option>Light Snow</option>
+              <option>Light Snow / Windy</option>
+              <option>Light Snow Grains</option>
+              <option>Light Snow Shower</option>
+              <option>Light Snow Shower / Windy</option>
+              <option>Light Snow Showers</option>
+              <option>Light Snow and Sleet</option>
+              <option>Light Snow and Sleet / Windy</option>
+              <option>Light Snow with Thunder</option>
+              <option>Light Thunderstorm</option>
+              <option>Light Thunderstorms and Rain</option>
+              <option>Light Thunderstorms and Snow</option>
+              <option>Low Drifting Snow</option>
+              <option>Mist</option>
+              <option>Mist / Windy</option>
+              <option>Mostly Cloudy</option>
+              <option>Mostly Cloudy / Windy</option>
+              <option>N/A Precipitation</option>
+              <option>Overcast</option>
+              <option>Partial Fog</option>
+              <option>Partial Fog / Windy</option>
+              <option>Partly Cloudy</option>
+              <option>Partly Cloudy / Windy</option>
+              <option>Patches of Fog</option>
+              <option>Patches of Fog / Windy</option>
+              <option>Rain</option>
+              <option>Rain / Windy</option>
+              <option>Rain Shower</option>
+              <option>Rain Shower / Windy</option>
+              <option>Rain Showers</option>
+              <option>Rain and Sleet</option>
+              <option>Sand</option>
+              <option>Sand / Dust Whirls Nearby</option>
+              <option>Sand / Dust Whirlwinds</option>
+              <option>Sand / Dust Whirlwinds / Windy</option>
+              <option>Sand / Windy</option>
+              <option>Scattered Clouds</option>
+              <option>Shallow Fog</option>
+              <option>Shallow Fog / Windy</option>
+              <option>Showers in the Vicinity</option>
+              <option>Sleet</option>
+              <option>Sleet / Windy</option>
+              <option>Sleet and Thunder</option>
+              <option>Small Hail</option>
+              <option>Smoke</option>
+              <option>Smoke / Windy</option>
+              <option>Snow</option>
+              <option>Snow / Windy</option>
+              <option>Snow Grains</option>
+              <option>Snow Showers</option>
+              <option>Snow and Sleet</option>
+              <option>Snow and Sleet / Windy</option>
+              <option>Snow and Thunder</option>
+              <option>Snow and Thunder / Windy</option>
+              <option>Squalls</option>
+              <option>Squalls / Windy</option>
+              <option>T-Storm</option>
+              <option>T-Storm / Windy</option>
+              <option>Thunder</option>
+              <option>Thunder / Windy</option>
+              <option>Thunder / Wintry Mix</option>
+              <option>Thunder / Wintry Mix / Windy</option>
+              <option>Thunder and Hail</option>
+              <option>Thunder and Hail / Windy</option>
+              <option>Thunder in the Vicinity</option>
+              <option>Thunderstorm</option>
+              <option>Thunderstorms and Rain</option>
+              <option>Thunderstorms and Snow</option>
+              <option>Tornado</option>
+              <option>Volcanic Ash</option>
+              <option>Widespread Dust</option>
+              <option>Widespread Dust / Windy</option>
+              <option>Wintry Mix</option>
+              <option>Wintry Mix / Windy</option>
+              <option>Unknown</option>
+            </select></label>
+            <label>Sunlight<select name="sunrise_sunset"><option selected>Day</option><option>Night</option><option>Unknown</option></select></label>
+            <label>Temperature (°F)<input name="temperature_f" type="number" step="any" value="62"></label>
+            <label>Humidity (%)<input name="humidity_pct" type="number" step="any" min="0" max="100" value="55"></label>
+            <label>Pressure (in)<input name="pressure_in" type="number" step="any" value="30"></label>
+            <label>Visibility (mi)<input name="visibility_mi" type="number" step="any" min="0" value="10"></label>
+            <label>Wind speed (mph)<input name="wind_speed_mph" type="number" step="any" min="0" value="5"></label>
+            <label>Precipitation (in)<input name="precipitation_in" type="number" step="any" min="0" value="0"></label>
+          </div>
+        </fieldset><fieldset id="road"><legend>Nearby road features</legend>
+          <div class="check-grid">
+            <label><input type="checkbox" name="bump"> Bump</label>
+            <label><input type="checkbox" name="crossing"> Crossing</label><label><input type="checkbox" name="give_way"> Give way</label>
+            <label><input type="checkbox" name="junction" checked> Junction</label>
+            <label><input type="checkbox" name="roundabout"> Roundabout</label>
+            <label><input type="checkbox" name="stop"> Stop</label>
+            <label><input type="checkbox" name="traffic_signal" checked> Traffic signal</label>
+          </div>
+        </fieldset>
+        </div>
+        
+        <button class="submit-button" type="submit"><span>Estimate severity</span><span aria-hidden="true">↗</span></button>
+
+      </form>
+
+      <aside class="result-card" id="result-panel" aria-live="polite">
+        <div class="result-top"><h2>Predicted severity</h2><span id="api-status" class="status">Checking API</span></div>
+        <div id="result-empty" class="empty-state"><p>Your estimate will appear here.</p><small>Use the example record or edit the conditions, then select <b>Estimate severity</b>.</small></div>
+        <div id="result-content" class="hidden">
+          <div class="outcome-summary">
+            <div><strong id="severity-number"></strong><p id="severity-meaning"></p></div>
+            <div class="model-detail"><span>Prediction model</span><strong id="model-name"></strong></div>
+          </div>
+          <div class="result-breakdown">
+          <figure class="score-figure"><figcaption>Probability by severity class</figcaption>
+            <div id="probabilities" class="score-chart"></div>
+          </figure>
+          <section class="impact-guide" aria-labelledby="impact-guide-title">
+            <h3 id="impact-guide-title">Traffic impact guide</h3>
+            <ol>
+              <li data-severity="1"><strong>Class 1 · Low</strong><span>Little or no delay</span></li>
+              <li data-severity="2"><strong>Class 2 · Moderate</strong><span>Slower traffic and some delay</span></li>
+              <li data-severity="3"><strong>Class 3 · High</strong><span>Much slower traffic and longer delays</span></li>
+              <li data-severity="4"><strong>Class 4 · Very high</strong><span>Major disruption to traffic flow</span></li>
+            </ol>
+          </section>
+          </div>
+          <button id="save-case" class="text-button" type="button">Save assessment</button>
+          <p id="save-message" role="status"></p>
+        </div>
+        <div class="result-links">
+          <a class="saved-link" href="/static/saved-assessments.html">Saved assessments</a>
+          <details id="scenario-compare">
+            <summary>Compare weather scenarios</summary>
+            <p>Scenario A uses the estimate above. Choose the conditions for scenario B at the same location and time.</p>
+            <form id="scenario-form">
+              <div id="scenario-fields"></div>
+              <button type="submit" class="text-button">Compare scenarios</button>
+            </form>
+            <p id="scenario-message" role="status"></p>
+            <table id="scenario-table" hidden>
+              <caption>Traffic impact estimates</caption>
+              <thead><tr><th scope="col">Measure</th><th scope="col">Scenario A</th><th scope="col">Scenario B</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </details>
+        </div>
+        <div id="error-message" class="error-message hidden" role="alert"></div>
+      </aside>
+      <section class="form-card prediction-map" aria-labelledby="map-heading">
+            <h3 id="map-heading">Selected location</h3>
+            <p id="map-caption"></p>
+            <div id="road-map" role="region" aria-label="Interactive map of the selected location"></div>
+            <small id="map-status" role="status"></small>
+            <a id="map-link" target="_blank" rel="noopener noreferrer">Open in OpenStreetMap ↗</a>
+          </section>
+
+    </section>
+  </main>
+  <nav class="mobile-nav" aria-label="Dashboard navigation">
+    <a href="#main-content">Overview</a>
+    <a class="primary-link" href="#prediction-form">Edit record</a>
+    <a href="#result-panel">Result</a>
+  </nav>
+  <footer><span style="margin-inline-start:auto;text-align:end">Traffic impact estimates are based on recorded U.S. accidents.</span></footer>
+  </div>
+</body>
+</html>

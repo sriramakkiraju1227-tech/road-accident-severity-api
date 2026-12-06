@@ -5,11 +5,20 @@ from typing import Optional
 
 import joblib
 import pandas as pd
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request, Response
+from fastapi.responses import FileResponse
 from pydantic import BaseModel, ConfigDict, Field
+from fastapi.staticfiles import StaticFiles
+
+
+if __package__:
+    from . import assessments
+else:
+    import assessments
 
 
 MODEL_PATH = Path(__file__).resolve().parent.parent / "model_output" / "accident_severity_pipeline.joblib"
+FRONTEND_PATH = Path(__file__).resolve().parent.parent / "frontend"
 model_bundle = None
 
 
@@ -27,6 +36,11 @@ app = FastAPI(
     version="1.0.0",
     lifespan=lifespan,
 )
+
+app.include_router(assessments.router)
+
+if FRONTEND_PATH.exists():
+    app.mount("/static", StaticFiles(directory=FRONTEND_PATH), name="static")
 
 
 class AccidentRequest(BaseModel):
@@ -97,6 +111,9 @@ def request_to_features(request: AccidentRequest) -> pd.DataFrame:
 
 @app.get("/")
 def root():
+    index_file = FRONTEND_PATH / "index.html"
+    if index_file.exists():
+        return FileResponse(index_file)
     return {
         "message": "Road Accident Severity API",
         "docs": "/docs",
@@ -144,3 +161,9 @@ def predict(request: AccidentRequest):
             for class_code, probability in zip(model_classes, probabilities)
         }
     return response
+
+
+@app.post("/assessments", status_code=201, tags=["Saved assessments"])
+def create_assessment(record: AccidentRequest, request: Request, response: Response):
+    result = predict(record)
+    return assessments.save_case(request, response, record.model_dump(mode="json"), result)

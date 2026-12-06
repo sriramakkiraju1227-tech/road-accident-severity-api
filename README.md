@@ -1,6 +1,6 @@
 # Road Accident Severity Project
 
-This project contains the ML notebook, a FastAPI prediction service, and a Render deployment file. GitHub stores the project files; Render builds the service from that repository and provides the public API URL. The Kaggle notebook link, if your mentor also requests one, is a separate deliverable.
+This project contains the ML notebook, a FastAPI prediction service, a browser interface, and a Render deployment file. GitHub stores the project files; Render builds the service from that repository and provides the public URL. The Kaggle notebook link, if your mentor also requests one, is a separate deliverable.
 
 ## 1. Train and save the ML model
 
@@ -23,7 +23,7 @@ python -m pip install -r api/requirements.txt
 python -m uvicorn api.main:app --reload
 ```
 
-Check `http://127.0.0.1:8000/health` for `"status": "ready"`, then open `http://127.0.0.1:8000/docs`. Import `api/postman_collection.json` into Postman and send the **Predict severity** request. Its `baseUrl` variable defaults to `http://127.0.0.1:8000`.
+Open `http://127.0.0.1:8000/` for the web form. Check `http://127.0.0.1:8000/health` for `"status": "ready"`, then open `http://127.0.0.1:8000/docs` for the API docs. The browser form sends its request to the same service's `/predict` endpoint. Import `api/postman_collection.json` into Postman to test the API directly; its `baseUrl` variable defaults to `http://127.0.0.1:8000`.
 
 ## 3. Upload the project to GitHub
 
@@ -41,11 +41,13 @@ The trained model file must be in the repository for Render to load it at startu
 
 In Render, create a **Blueprint** and connect the GitHub repository. Render reads `render.yaml`, installs `api/requirements.txt`, starts FastAPI on Render's assigned port, and checks `/health`. The `.python-version` file keeps Render on Python 3.14.8 to match the pinned model libraries.
 
-After a successful deploy, Render provides an HTTPS address such as `https://your-service.onrender.com`. Check:
+After a successful deploy, Render provides an HTTPS address such as `https://your-service.onrender.com`. Open the base address for the web form. Check:
 
 - Health: `https://your-service.onrender.com/health`
 - API docs: `https://your-service.onrender.com/docs`
 - Prediction: `https://your-service.onrender.com/predict`
+
+The frontend files are in `frontend/` and are served by FastAPI from the same Render service, so no separate frontend hosting or CORS configuration is needed.
 
 In Postman, change the collection's `baseUrl` variable to your Render address, then send **Predict severity** again. Share the Render `/docs` URL with your mentor as the live API link. The GitHub repository link is the source-code link.
 
